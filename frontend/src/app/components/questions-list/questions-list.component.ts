@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Question } from '../../shared/types/question.type';
 
 @Component({
@@ -8,12 +8,19 @@ import { Question } from '../../shared/types/question.type';
 })
 export class QuestionsListComponent {
   @Input() questions: Question[];
+  @Input() searchQuery: string;
+  @Input() searchDate: Date | undefined;
+  @Input() searchOwner: boolean;
+  @Output() searchOwnerChange = new EventEmitter<boolean>();
   @Input() questionsSelected: Question[];
   questionTypes = ["Question Vrai/faux", "Question à réponse libre", "Question à choix multiples"];
 
   constructor() {
     this.questions = [];
     this.questionsSelected = [];
+    this.searchQuery = '';
+    this.searchDate = undefined;
+    this.searchOwner = false;
   }
 
   toggleSelection(question: Question): void {
@@ -27,4 +34,16 @@ export class QuestionsListComponent {
   isSelected(question: Question): boolean {
     return this.questionsSelected.includes(question);
   }
+
+  getUserConnected(): string | null {
+    return localStorage.getItem('userId');
+  }
+
+  isDateBefore(questionDate: Date | undefined): boolean {
+    if (this.searchDate === undefined || questionDate === undefined) {
+      return true;
+    }
+    return new Date(this.searchDate) < new Date(questionDate);
+  }
+
 }
